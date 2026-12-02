@@ -2,7 +2,7 @@
   description = "mx-daemon — system DBus daemon for Modulix";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     flake-utils.url = "github:numtide/flake-utils";
 
@@ -22,7 +22,7 @@
           pkgs.cmake
           pkgs.perl
         ];
-        buildInputs       = [ pkgs.dbus pkgs.openssl ];
+        buildInputs       = [ pkgs.dbus pkgs.openssl pkgs.libgit2];
 
         coreUtils =
           let
@@ -54,7 +54,7 @@
 
         mkMxDaemon = { release, test ? false }: pkgs.rustPlatform.buildRustPackage {
           pname = if test then "mx-daemon-test" else "mx-daemon";
-          version = "0.1.0";
+          version = "1.1.4";
           src = ./.;
           cargoLock = {
             lockFile = ./Cargo.lock;
@@ -65,6 +65,10 @@
           inherit buildInputs;
           nativeBuildInputs = nativeBuildInputs
             ++ nixpkgs.lib.optional test pkgs.makeWrapper;
+          dontUseCmakeConfigure = true;
+          preBuild = ''
+            unset AWS_LC_SYS_USE_SYSTEM
+          '';
           buildType = if release then "release" else "debug";
           doCheck = false;
 
